@@ -1,4 +1,4 @@
-import type { ActivityLog, Category, DashboardStats, ProductivityData, Task, Team, User } from '../types';
+import type { ActivityLog, AtRiskResponse, Category, CheckInResponse, DashboardStats, DailyState, ProductivityData, Recommendation, Task, TaskSuggestion, TaskTracking, Team, User } from '../types';
 
 const TOKEN_KEY = 'taskflow_token';
 export function getToken() { return localStorage.getItem(TOKEN_KEY); }
@@ -35,9 +35,11 @@ export const api = {
       const qs = q.toString();
       return request<Task[]>(`/api/tasks${qs ? `?${qs}` : ''}`);
     },
+    suggestions: (q?: string) => request<TaskSuggestion[]>(`/api/tasks/suggestions${q ? `?q=${encodeURIComponent(q)}` : ''}`),
     get: (id: number) => request<Task>(`/api/tasks/${id}`),
     create: (data: Partial<Task>) => request<Task>('/api/tasks', { method: 'POST', body: JSON.stringify(data) }),
-    update: (id: number, data: Partial<Task>) => request<Task>(`/api/tasks/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+    update: (id: number, data: Partial<Task> & { recommendationAccepted?: boolean }) => request<Task>(`/api/tasks/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+    tracking: (id: number) => request<TaskTracking>(`/api/tasks/${id}/tracking`),
     updateStatus: (id: number, status: string) => request<Task>(`/api/tasks/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) }),
     updateProgress: (id: number, progress: number) => request<Task>(`/api/tasks/${id}/progress`, { method: 'PATCH', body: JSON.stringify({ progress }) }),
     updateSchedule: (id: number, data: { scheduledDate?: string | null; startTime?: string | null; endTime?: string | null; estimatedDuration?: number | null }) => request<Task>(`/api/tasks/${id}/schedule`, { method: 'PATCH', body: JSON.stringify(data) }),
@@ -75,5 +77,39 @@ export const api = {
     create: (data: { name: string }) => request<Team>('/api/teams', { method: 'POST', body: JSON.stringify(data) }),
     addMember: (teamId: number, data: { email: string }) => request<Team>(`/api/teams/${teamId}/members`, { method: 'POST', body: JSON.stringify(data) }),
     tasks: (teamId: number) => request<Task[]>(`/api/teams/${teamId}/tasks`),
+  },
+  checkIn: {
+    today: () => request<CheckInResponse>('/api/check-in/today'),
+    save: (data: { sleepQuality: DailyState['sleepQuality']; workingHours: number }) =>
+      request<CheckInResponse>('/api/check-in', { method: 'POST', body: JSON.stringify(data) }),
+  },
+  intelligence: {
+    recommend: (data: {
+      title: string;
+      description?: string | null;
+      priority?: string | null;
+      status?: string | null;
+      categoryId?: number | null;
+      categoryName?: string | null;
+      createdAt?: string | null;
+      deadline?: string | null;
+      scheduledDate?: string | null;
+      startTime?: string | null;
+      endTime?: string | null;
+      estimatedDuration?: number | null;
+      progress?: number | null;
+      teamId?: number | null;
+      teamName?: string | null;
+      taskId?: number | null;
+      trackRecommendation?: boolean;
+      isFirstTask?: boolean;
+      willCompleteByDeadline?: boolean | null;
+    }) => request<Recommendation>('/api/intelligence/recommend', { method: 'POST', body: JSON.stringify(data) }),
+    atRisk: (params?: { scope?: 'all' | 'personal' | 'team'; teamId?: number; minProbability?: number; limit?: number }) => {
+      const q = new URLSearchParams();
+      Object.entries(params || {}).forEach(([k, v]) => { if (v !== undefined && String(v) !== '') q.set(k, String(v)); });
+      const qs = q.toString();
+      return request<AtRiskResponse>(`/api/intelligence/at-risk${qs ? `?${qs}` : ''}`);
+    },
   },
 };

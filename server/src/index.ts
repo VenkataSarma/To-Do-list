@@ -8,6 +8,8 @@ import historyRouter from './routes/history.js';
 import dashboardRouter from './routes/dashboard.js';
 import settingsRouter from './routes/settings.js';
 import teamsRouter from './routes/teams.js';
+import intelligenceRouter from './routes/intelligence.js';
+import checkInRouter from './routes/checkin.js';
 import authRouter, { ensureUserDefaults } from './routes/auth.js';
 import { requireAuth } from './auth.js';
 
@@ -23,6 +25,8 @@ app.use('/api/history', requireAuth, historyRouter);
 app.use('/api/dashboard', requireAuth, dashboardRouter);
 app.use('/api/settings', requireAuth, settingsRouter);
 app.use('/api/teams', requireAuth, teamsRouter);
+app.use('/api/intelligence', requireAuth, intelligenceRouter);
+app.use('/api/check-in', requireAuth, checkInRouter);
 
 app.use((err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
   console.error(err);

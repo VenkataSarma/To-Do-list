@@ -8,6 +8,7 @@ export function isCompletedLate(task: Pick<Task, 'deadline' | 'status' | 'comple
 
 export function getDeadlineState(task: Pick<Task, 'deadline' | 'status' | 'completedAt'>): DeadlineState {
   if (task.status === 'Completed') return isCompletedLate(task) ? 'Completed Late' : 'Completed';
+  if (task.status === 'Skipped') return 'Skipped';
   if (!task.deadline) return 'No Deadline';
   const d = parseISO(task.deadline);
   const now = new Date();
@@ -23,6 +24,7 @@ export function deadlineLabel(task: Pick<Task, 'deadline' | 'status' | 'complete
   if (state === 'No Deadline') return 'No deadline';
   if (state === 'Completed') return 'Completed';
   if (state === 'Completed Late') return 'Completed late';
+  if (state === 'Skipped') return 'Skipped';
   const d = parseISO(task.deadline!);
   const now = new Date();
   const days = differenceInCalendarDays(d, now);
@@ -50,4 +52,5 @@ export const deadlineColors: Record<DeadlineState, string> = {
   Overdue: 'text-red-700 dark:text-red-400 font-medium',
   Completed: 'text-emerald-700 dark:text-emerald-400',
   'Completed Late': 'text-amber-700 dark:text-amber-400 font-medium',
+  Skipped: 'text-slate-600 dark:text-slate-400',
 };

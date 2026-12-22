@@ -20,6 +20,9 @@ model User {
   settings       ApplicationSettings?
   teamsCreated   Team[]    @relation("TeamsCreated")
   teamMemberships TeamMember[]
+  dailyCheckIns  DailyCheckIn[]
+  deadlineChanges DeadlineChange[]
+  recommendationEvents RecommendationEvent[]
 }
 
 model Category {
@@ -84,7 +87,13 @@ model Task {
   createdAt         DateTime  @default(now())
   updatedAt         DateTime  @updatedAt
   completedAt       DateTime?
+  isFirstTask       Boolean   @default(false)
+  willCompleteByDeadline Boolean?
+  postponementCount Int       @default(0)
+  postponedDays     Float     @default(0)
   activityLogs      ActivityLog[]
+  deadlineChanges   DeadlineChange[]
+  recommendationEvents RecommendationEvent[]
 
   @@index([userId])
   @@index([teamId])
@@ -114,6 +123,56 @@ model ActivityLog {
   @@index([actionType])
 }
 
+model DeadlineChange {
+  id              Int      @id @default(autoincrement())
+  userId          Int
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  taskId          Int
+  task            Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  taskTitleSnapshot String
+  previousDeadline DateTime?
+  newDeadline      DateTime?
+  direction        String // EXTENDED, SHORTENED, REMOVED, ADDED
+  shiftMinutes     Int      @default(0)
+  shiftDays        Float    @default(0)
+  source           String   @default("manual") // manual, recommendation
+  createdAt        DateTime @default(now())
+
+  @@index([userId])
+  @@index([taskId])
+  @@index([createdAt])
+}
+
+model RecommendationEvent {
+  id                    Int      @id @default(autoincrement())
+  userId                Int
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  taskId                Int?
+  task                  Task?    @relation(fields: [taskId], references: [id], onDelete: SetNull)
+  taskTitleSnapshot     String
+  recommendationVersion String
+  shownAt               DateTime @default(now())
+  originalDeadline      DateTime?
+  suggestedDeadline     DateTime?
+  suggestedExtensionMinutes Int @default(0)
+  onTimeProbability     Float?
+  riskLevel             String?
+  action                String // SHOWN, DEADLINE_ACCEPTED, DEADLINE_IGNORED, NO_EXTENSION_NEEDED
+  actionAt              DateTime @default(now())
+  outcome               String? // PENDING, COMPLETED_ON_TIME, COMPLETED_LATE
+  outcomeAt             DateTime?
+  completedAt           DateTime?
+  wasLate               Boolean?
+  taskPostponementCount Int      @default(0)
+  taskPostponedDays     Float    @default(0)
+
+  @@index([userId])
+  @@index([taskId])
+  @@index([shownAt])
+  @@index([action])
+  @@index([outcome])
+}
+
 model ApplicationSettings {
   id          Int      @id @default(autoincrement())
   userId      Int      @unique
@@ -121,4 +180,19 @@ model ApplicationSettings {
   theme       String   @default("light")
   preferences String   @default("{}")
   updatedAt   DateTime @updatedAt
+}
+
+model DailyCheckIn {
+  id            Int      @id @default(autoincrement())
+  userId        Int
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date          String
+  sleepQuality  String
+  workingHours  Float
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([userId, date])
+  @@index([userId])
+  @@index([date])
 }

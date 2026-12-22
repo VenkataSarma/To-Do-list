@@ -3,7 +3,7 @@ import { format, isAfter, parseISO, startOfDay, endOfDay } from 'date-fns';
 import { api } from '../api/client';
 import type { ActivityLog, DashboardStats, ProductivityData, Task } from '../types';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
-import { CheckCircle2, Clock3, ListTodo, AlertTriangle, CalendarDays, TrendingUp } from 'lucide-react';
+import { Ban, CheckCircle2, Clock3, ListTodo, AlertTriangle, CalendarDays, TrendingUp } from 'lucide-react';
 import { getDeadlineState, deadlineLabel } from '../utils/deadline';
 
 function StatCard({ label, value, icon: Icon }: { label: string; value: string | number; icon: any }) {
@@ -33,8 +33,8 @@ export function DashboardPage() {
 
   const now = new Date();
   const start = startOfDay(now); const end = endOfDay(now);
-  const todayTasks = tasks.filter(t => t.deadline && new Date(t.deadline) >= start && new Date(t.deadline) <= end && t.status !== 'Completed').slice(0,5);
-  const upcoming = tasks.filter(t => t.deadline && isAfter(parseISO(t.deadline), end) && t.status !== 'Completed')
+  const todayTasks = tasks.filter(t => t.deadline && new Date(t.deadline) >= start && new Date(t.deadline) <= end && t.status !== 'Completed' && t.status !== 'Skipped').slice(0,5);
+  const upcoming = tasks.filter(t => t.deadline && isAfter(parseISO(t.deadline), end) && t.status !== 'Completed' && t.status !== 'Skipped')
     .sort((a,b)=> new Date(a.deadline!).getTime() - new Date(b.deadline!).getTime()).slice(0,5);
   const chartData = prod ? (chart === 'daily' ? prod.daily : chart === 'weekly' ? prod.weekly : prod.monthly) : [];
 
@@ -46,9 +46,10 @@ export function DashboardPage() {
       </div>
 
       {stats && (
-        <div className="grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-3">
+        <div className="grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-8 gap-3">
           <StatCard label="Total Tasks" value={stats.total} icon={ListTodo} />
           <StatCard label="Completed" value={stats.completed} icon={CheckCircle2} />
+          <StatCard label="Skipped" value={stats.skipped} icon={Ban} />
           <StatCard label="Pending" value={stats.pending} icon={Clock3} />
           <StatCard label="In Progress" value={stats.inProgress} icon={TrendingUp} />
           <StatCard label="Overdue" value={stats.overdue} icon={AlertTriangle} />
@@ -61,7 +62,7 @@ export function DashboardPage() {
         <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
           <div className="flex items-center justify-between mb-2"><h2 className="font-semibold">Overall Progress</h2><span className="text-sm text-slate-500">{stats.completionRate}%</span></div>
           <div className="h-3 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden"><div className="h-full bg-blue-600" style={{ width: `${stats.completionRate}%` }} /></div>
-          <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">{stats.completed} of {stats.total} tasks completed</p>
+          <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">{stats.completed} of {stats.total - stats.skipped} tasks completed ({stats.skipped} skipped)</p>
         </div>
       )}
 

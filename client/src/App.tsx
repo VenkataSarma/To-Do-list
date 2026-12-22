@@ -13,6 +13,8 @@ import { CalendarPage } from './pages/CalendarPage';
 import { AuthPage } from './pages/AuthPage';
 import { LandingPage } from './pages/LandingPage';
 import { TeamsPage } from './pages/TeamsPage';
+import { InsightsPage } from './pages/InsightsPage';
+import { DailyCheckInGate } from './components/DailyCheckInModal';
 
 function ProtectedShell() {
   const { user, loading } = useAuth();
@@ -34,7 +36,9 @@ function ProtectedShell() {
   if (!user) return <Navigate to="/" replace />;
 
   return (
-    <Routes>
+    <>
+      <DailyCheckInGate />
+      <Routes>
       <Route element={<AppLayout onQuickAdd={() => setQuickAdd(v => v + 1)} />}>
         <Route index element={<TasksPage quickAddSignal={quickAdd} mode="all" scope="personal" />} />
         <Route path="tasks" element={<Navigate to="/" replace />} />
@@ -43,14 +47,17 @@ function ProtectedShell() {
         <Route path="today" element={<TasksPage quickAddSignal={quickAdd} mode="today" scope="personal" />} />
         <Route path="upcoming" element={<TasksPage quickAddSignal={quickAdd} mode="upcoming" scope="personal" />} />
         <Route path="completed" element={<TasksPage quickAddSignal={quickAdd} mode="completed" scope="personal" />} />
+        <Route path="skipped" element={<TasksPage quickAddSignal={quickAdd} mode="skipped" scope="personal" />} />
         <Route path="team-tasks" element={<TasksPage quickAddSignal={quickAdd} mode="all" scope="team" />} />
         <Route path="teams" element={<TeamsPage />} />
+        <Route path="insights" element={<InsightsPage />} />
         <Route path="history" element={<HistoryPage />} />
         <Route path="categories" element={<CategoriesPage />} />
         <Route path="settings" element={<SettingsPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
-    </Routes>
+      </Routes>
+    </>
   );
 }
 

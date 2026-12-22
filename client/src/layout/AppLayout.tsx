@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import { LayoutDashboard, CheckSquare, CalendarDays, CalendarClock, CheckCircle2, History, Settings, FolderKanban, Menu, Moon, Sun, Plus, LogOut, Users } from 'lucide-react';
+import { LayoutDashboard, CheckSquare, CalendarDays, CalendarClock, CheckCircle2, Ban, History, Settings, FolderKanban, Menu, Moon, Sun, Plus, LogOut, Users, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
@@ -7,11 +7,13 @@ import clsx from 'clsx';
 
 const nav = [
   { to: '/', label: 'My Tasks', icon: CheckSquare, section: 'Personal' },
+  { to: '/insights', label: 'Intelligence', icon: Sparkles, section: 'Personal' },
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, section: 'Personal' },
   { to: '/calendar', label: 'Calendar', icon: CalendarDays, section: 'Personal' },
   { to: '/today', label: 'Today', icon: CalendarDays, section: 'Personal' },
   { to: '/upcoming', label: 'Upcoming', icon: CalendarClock, section: 'Personal' },
   { to: '/completed', label: 'Completed', icon: CheckCircle2, section: 'Personal' },
+  { to: '/skipped', label: 'Skipped', icon: Ban, section: 'Personal' },
   { to: '/team-tasks', label: 'Team Tasks', icon: Users, section: 'Team' },
   { to: '/teams', label: 'Teams', icon: Users, section: 'Team' },
   { to: '/history', label: 'History', icon: History, section: 'Other' },
